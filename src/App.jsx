@@ -3588,22 +3588,22 @@ export default function HerbSpiceApp() {
     <div style={{ minHeight: "100vh", background: "#F7F3EC", fontFamily: "'Cormorant Garamond', Georgia, 'Times New Roman', serif", color: "#1C1A16", overflowX: "hidden" }}>
       <style>{`
         /* Fonts load from Google Fonts if online, gracefully degrade offline */
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+        * { box-sizing: border-box; margin: 0; padding: 0; } html, body { overscroll-behavior-y: contain; -webkit-tap-highlight-color: transparent; }
         ::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-track { background: #F7F3EC; } ::-webkit-scrollbar-thumb { background: #C8BFA8; border-radius: 2px; }
         .nav-pill { padding: 6px 12px; border-radius: 100px; cursor: pointer; font-family: 'Josefin Sans', 'Futura', 'Century Gothic', Arial, sans-serif; font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 300; transition: all 0.3s ease; border: 1px solid transparent; white-space: nowrap; } @media (min-width: 600px) { .nav-pill { padding: 7px 22px; font-size: 11px; letter-spacing: 2px; } }
         .nav-pill.active { background: #1C1A16; color: #F7F3EC; }
         .nav-pill:not(.active) { color: #9A8F7E; border-color: #D8D0C0; }
         .nav-pill:not(.active):hover { color: #1C1A16; border-color: #9A8F7E; background: #EDE8DF; }
-        .card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 12px 60px; max-width: 1400px; margin: 0 auto; } @media (min-width: 600px) { .card-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; padding: 0 20px 60px; } }
+        .card-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 0 12px 60px; max-width: 1400px; margin: 0 auto; } @media (min-width: 480px) { .card-grid { grid-template-columns: repeat(3, 1fr); gap: 12px; } } @media (min-width: 700px) { .card-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; padding: 0 20px 60px; } }
         .herb-card { position: relative; border-radius: 16px; overflow: hidden; cursor: pointer; transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.4s ease; aspect-ratio: 3/4; background: #DDD8CE; }
         .herb-card:hover { transform: translateY(-8px) scale(1.02); box-shadow: 0 30px 60px rgba(0,0,0,0.18); }
         
         
         .card-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(15,12,8,0.9) 0%, rgba(15,12,8,0.25) 55%, transparent 100%); }
         .card-badge { position: absolute; top: 8px; right: 8px; font-family: 'Josefin Sans', 'Futura', 'Century Gothic', Arial, sans-serif; font-size: 7px; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 300; padding: 3px 7px; border-radius: 100px; border: 1px solid rgba(255,255,255,0.5); color: rgba(255,255,255,0.95); backdrop-filter: blur(10px); background: rgba(0,0,0,0.25); } @media (min-width: 600px) { .card-badge { top: 16px; right: 16px; font-size: 9px; padding: 5px 12px; letter-spacing: 2.5px; } }
-        .card-body { position: absolute; bottom: 0; left: 0; right: 0; padding: 10px; } @media (min-width: 600px) { .card-body { padding: 22px; } }
-        .card-name { font-size: clamp(12px, 3.5vw, 24px); font-weight: 300; line-height: 1.1; letter-spacing: -0.3px; margin-bottom: 3px; color: #fff; }
-        .card-tagline { font-family: 'Josefin Sans', 'Futura', 'Century Gothic', Arial, sans-serif; font-size: clamp(7px, 2vw, 9px); letter-spacing: 1.5px; text-transform: uppercase; color: rgba(255,255,255,0.65); font-weight: 300; } @media (max-width: 599px) { .card-tagline { display: none; } }
+        .card-body { position: absolute; bottom: 0; left: 0; right: 0; padding: 12px; } @media (min-width: 700px) { .card-body { padding: 22px; } }
+        .card-name { font-size: clamp(13px, 4vw, 24px); font-weight: 300; line-height: 1.1; letter-spacing: -0.3px; margin-bottom: 3px; color: #fff; }
+        .card-tagline { font-family: 'Josefin Sans', 'Futura', 'Century Gothic', Arial, sans-serif; font-size: clamp(7px, 2vw, 9px); letter-spacing: 1.5px; text-transform: uppercase; color: rgba(255,255,255,0.65); font-weight: 300; } @media (max-width: 380px) { .card-tagline { display: none; } }
         .card-accent-line { position: absolute; bottom: 0; left: 0; right: 0; height: 3px; opacity: 0; transition: opacity 0.3s ease; } @media (max-width: 599px) { .card-pills { display: none !important; } }
         .herb-card:hover .card-accent-line { opacity: 1; }
         .detail-hero { position: relative; height: 55vh; min-height: 360px; overflow: hidden; }
@@ -3620,7 +3620,7 @@ export default function HerbSpiceApp() {
         .nav-btn:hover { border-color: #9A8F7E; color: #1C1A16; background: #EDE8DF; }
         .back-btn { display: flex; align-items: center; gap: 10px; background: none; border: none; color: #7A7060; cursor: pointer; font-family: 'Josefin Sans', 'Futura', 'Century Gothic', Arial, sans-serif; font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; font-weight: 300; transition: color 0.2s; padding: 0; }
         .back-btn:hover { color: #1C1A16; }
-        .tab-btn { padding: 10px 20px; background: transparent; border: 1px solid #D8D0C0; border-radius: 100px; color: #7A7060; cursor: pointer; font-family: 'Josefin Sans', 'Futura', 'Century Gothic', Arial, sans-serif; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; font-weight: 300; transition: all 0.25s ease; white-space: nowrap; }
+        .tab-btn { padding: 7px 12px; background: transparent; border: 1px solid #D8D0C0; border-radius: 100px; color: #7A7060; cursor: pointer; font-family: 'Josefin Sans', 'Futura', 'Century Gothic', Arial, sans-serif; font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 300; transition: all 0.25s ease; white-space: nowrap; } @media (min-width: 600px) { .tab-btn { padding: 10px 20px; font-size: 10px; letter-spacing: 2px; } }
         .tab-btn.active { background: #1C1A16; color: #F7F3EC; border-color: #1C1A16; }
         .tab-btn:not(.active):hover { border-color: #9A8F7E; color: #1C1A16; background: #EDE8DF; }
         .search-input { background: #fff; border: 1px solid #D8D0C0; border-radius: 100px; padding: 12px 24px; color: #1C1A16; font-family: 'Josefin Sans', 'Futura', 'Century Gothic', Arial, sans-serif; font-size: 12px; letter-spacing: 1px; width: 100%; max-width: 400px; outline: none; transition: border-color 0.2s, box-shadow 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
@@ -3693,7 +3693,7 @@ export default function HerbSpiceApp() {
             </div>
           </div>
 
-          <div style={{ display: "flex", justifyContent: "center", gap: 40, padding: "40px 20px 50px", borderBottom: "1px solid #E4DDD1" }}>
+          <div style={{ display: "flex", justifyContent: "center", gap: 24, padding: "28px 20px 32px", borderBottom: "1px solid #E4DDD1" }}>
             {[{ n: herbsAll.length, l: "Herbs" }, { n: spicesAll.length, l: "Spices" }, { n: allItems.reduce((a, b) => a + b.cards.reduce((c, d) => c + d.content.length, 0), 0), l: "Facts" }].map(({ n, l }) => (
               <div key={l} style={{ textAlign: "center" }}>
                 <div style={{ fontSize: "clamp(28px, 5vw, 48px)", fontWeight: 300, lineHeight: 1, color: "#1C1A16" }}>{n}</div>
