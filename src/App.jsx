@@ -1,6 +1,94 @@
 import { useState } from "react";
 import React from "react";
 
+// Wikimedia Commons image URLs. Special:FilePath 302-redirects to a resized thumbnail.
+// Sourced from Commons search; not HTTP-verified — every consumer must handle load failure.
+const botanicalImages = {
+  basil: "https://commons.wikimedia.org/wiki/Special:FilePath/Basil-Basilico-Ocimum_basilicum-albahaca.jpg?width=800",
+  rosemary: "https://commons.wikimedia.org/wiki/Special:FilePath/Rosmarinus_officinalis_0001.JPG?width=800",
+  mint: "https://commons.wikimedia.org/wiki/Special:FilePath/Mentha_spicata_var._viridis_001.JPG?width=800",
+  thyme: "https://commons.wikimedia.org/wiki/Special:FilePath/Thymus_vulgaris_001.JPG?width=800",
+  lavender: "https://commons.wikimedia.org/wiki/Special:FilePath/Lavandula_angustifolia_002.JPG?width=800",
+  cilantro: "https://commons.wikimedia.org/wiki/Special:FilePath/Coriandrum_sativum_003.JPG?width=800",
+  oregano: "https://commons.wikimedia.org/wiki/Special:FilePath/Origanum_vulgare_-_harilik_pune.jpg?width=800",
+  sage: "https://commons.wikimedia.org/wiki/Special:FilePath/Salvia_officinalis_003.JPG?width=800",
+  dill: "https://commons.wikimedia.org/wiki/Special:FilePath/Anethum_graveolens_001.JPG?width=800",
+  parsley: "https://commons.wikimedia.org/wiki/Special:FilePath/Petroselinum_crispum_003.JPG?width=800",
+  chives: "https://commons.wikimedia.org/wiki/Special:FilePath/Allium_schoenoprasum_001.JPG?width=800",
+  tarragon: "https://commons.wikimedia.org/wiki/Special:FilePath/Deutscher_Estragon_Artemisia_dracunculus_01.jpg?width=800",
+  lemongrass: "https://commons.wikimedia.org/wiki/Special:FilePath/Lemongrass_%28Cymbopogon_citratus%29_1.jpg?width=800",
+  elderberry: "https://commons.wikimedia.org/wiki/Special:FilePath/Elderberries2007-08-12.JPG?width=800",
+  burdock: "https://commons.wikimedia.org/wiki/Special:FilePath/Arctium_lappa%2C_burdock.JPG?width=800",
+  blue_vervain: "https://commons.wikimedia.org/wiki/Special:FilePath/Verbena_hastata_0003.JPG?width=800",
+  dandelion: "https://commons.wikimedia.org/wiki/Special:FilePath/Dandelion_flower_macro_taraxacum_officinale.jpg?width=800",
+  nettle: "https://commons.wikimedia.org/wiki/Special:FilePath/Urtica_dioica_-_common_nettle.jpg?width=800",
+  irish_moss: "https://commons.wikimedia.org/wiki/Special:FilePath/Chondrus_crispus.jpg?width=800",
+  turmeric: "https://commons.wikimedia.org/wiki/Special:FilePath/Curcuma_longa_roots.jpg?width=800",
+  cumin: "https://commons.wikimedia.org/wiki/Special:FilePath/Cumin_Seeds.jpg?width=800",
+  cinnamon: "https://commons.wikimedia.org/wiki/Special:FilePath/Cinnamomum_verum_spices.jpg?width=800",
+  paprika: "https://commons.wikimedia.org/wiki/Special:FilePath/Sppon_of_Paprika.jpg?width=800",
+  cardamom: "https://commons.wikimedia.org/wiki/Special:FilePath/Green_Cardamom.JPG?width=800",
+  saffron: "https://commons.wikimedia.org/wiki/Special:FilePath/Crocus_sativus_-_Saffron_crocus_-_Safran_02.JPG?width=800",
+  coriander: "https://commons.wikimedia.org/wiki/Special:FilePath/Coriander_Seeds.jpg?width=800",
+  cloves: "https://commons.wikimedia.org/wiki/Special:FilePath/Cloves.JPG?width=800",
+  ginger: "https://commons.wikimedia.org/wiki/Special:FilePath/Ginger_Root.jpg?width=800",
+  black_pepper: "https://commons.wikimedia.org/wiki/Special:FilePath/BlackPeppercorns.JPG?width=800",
+  star_anise: "https://commons.wikimedia.org/wiki/Special:FilePath/Illicium_verum_001.JPG?width=800",
+  mustard: "https://commons.wikimedia.org/wiki/Special:FilePath/Mustard_Seeds.JPG?width=800",
+  fennel_seed: "https://commons.wikimedia.org/wiki/Special:FilePath/Fennel-seeds.jpg?width=800",
+  fenugreek: "https://commons.wikimedia.org/wiki/Special:FilePath/Fenugreek_seeds.jpg?width=800",
+  cassia: "https://commons.wikimedia.org/wiki/Special:FilePath/Cassia_bark.jpg?width=800",
+  anise: "https://commons.wikimedia.org/wiki/Special:FilePath/Anisi_fructus_223018.jpg?width=800",
+  licorice_root: "https://commons.wikimedia.org/wiki/Special:FilePath/Glycyrrhiza_glabra_%28Zoethout%29.jpg?width=800",
+  mahleb: "https://commons.wikimedia.org/wiki/Special:FilePath/Prunus_mahaleb2.jpg?width=800",
+  mace: "https://commons.wikimedia.org/wiki/Special:FilePath/Nutmeg_mace.JPG?width=800",
+  caraway: "https://commons.wikimedia.org/wiki/Special:FilePath/Carum_carvi_001.JPG?width=800",
+  nigella: "https://commons.wikimedia.org/wiki/Special:FilePath/Nigella_Sativa_Seed.jpg?width=800",
+  black_cardamom: "https://commons.wikimedia.org/wiki/Special:FilePath/Cardamomi_nigr.1.JPG?width=800",
+  amchoor: "https://commons.wikimedia.org/wiki/Special:FilePath/Dried_Mango_Slices.JPG?width=800",
+  tamarind: "https://commons.wikimedia.org/wiki/Special:FilePath/Tamarindus_indica_pods.JPG?width=800",
+  sesame: "https://commons.wikimedia.org/wiki/Special:FilePath/Sesame_seeds.JPG?width=800",
+  garlic: "https://commons.wikimedia.org/wiki/Special:FilePath/Allium_sativum_-_Garlic_-_01.jpg?width=800",
+  asafoetida: "https://commons.wikimedia.org/wiki/Special:FilePath/Ferula_assa-foetida_Zapaliczka_cuchn%C4%85ca_2020-07-31_04.jpg?width=800",
+  curry_leaf: "https://commons.wikimedia.org/wiki/Special:FilePath/Murraya_koenigii_leaves_-_curry_leaves.jpg?width=800",
+  grains_of_paradise: "https://commons.wikimedia.org/wiki/Special:FilePath/Grains_of_paradise_%28Aframomum_melegueta%29.jpg?width=800",
+  poppy_seed: "https://commons.wikimedia.org/wiki/Special:FilePath/Papaver_somniferum_%27Opium_poppy%27_%28Papaveraceae%29_seed_pod.JPG?width=800",
+  bay: "https://commons.wikimedia.org/wiki/Special:FilePath/Laurier-spice.jpg?width=800",
+  galangal: "https://commons.wikimedia.org/wiki/Special:FilePath/Thai_ginger_%28Alpinia_galanga%29.jpg?width=800",
+  lemon_myrtle: "https://commons.wikimedia.org/wiki/Special:FilePath/CSIRO_ScienceImage_3845_Fresh_Lemon_Myrtle_Leaves_Backhousia_citriodora.jpg?width=800",
+  sichuan_pepper: "https://commons.wikimedia.org/wiki/Special:FilePath/Sichuan_pepper.jpg?width=800",
+  ajwain: "https://commons.wikimedia.org/wiki/Special:FilePath/Vamu_chettu_%28%E0%B0%B5%E0%B0%BE%E0%B0%AE%E0%B1%81%29.jpg?width=800",
+  celery_seed: "https://commons.wikimedia.org/wiki/Special:FilePath/Celery_seed.jpg?width=800",
+  mastic: "https://commons.wikimedia.org/wiki/Special:FilePath/Chioska_masticha.jpg?width=800",
+  juniper: "https://commons.wikimedia.org/wiki/Special:FilePath/Juniperus_communis_fruits_-_Keila.jpg?width=800",
+  grains_of_selim: "https://commons.wikimedia.org/wiki/Special:FilePath/Xylopiaaethiopica.jpg?width=800",
+  chamomile: "https://commons.wikimedia.org/wiki/Special:FilePath/Matricaria_chamomilla_flowers.jpg?width=800",
+  mullein: "https://commons.wikimedia.org/wiki/Special:FilePath/Common_Mullein_%28Verbascum_thapsus%29_-_Kitchener%2C_Ontario.jpg?width=800",
+  valerian: "https://commons.wikimedia.org/wiki/Special:FilePath/Valeriana_officinalis_001.JPG?width=800",
+  red_clover: "https://commons.wikimedia.org/wiki/Special:FilePath/Trifolium_pratense_-_red_clover_-_48188625636.jpg?width=800",
+  hops: "https://commons.wikimedia.org/wiki/Special:FilePath/Humulus_lupulus_001.JPG?width=800",
+  damiana: "https://commons.wikimedia.org/wiki/Special:FilePath/Turnera_diffusa_var._aphrodisiaca_001.JPG?width=800",
+  black_walnut: "https://commons.wikimedia.org/wiki/Special:FilePath/Black_walnuts.jpg?width=800",
+  bladderwrack: "https://commons.wikimedia.org/wiki/Special:FilePath/Fucus_vesiculosus_%28bladder_wrack%2C_blaaswier%29.JPG?width=800",
+  yellow_dock: "https://commons.wikimedia.org/wiki/Special:FilePath/Rumex_crispus15052006rosette.JPG?width=800",
+  blessed_thistle: "https://commons.wikimedia.org/wiki/Special:FilePath/Cnicus_benedictus_002.JPG?width=800",
+  nopal_cactus: "https://commons.wikimedia.org/wiki/Special:FilePath/Nopal_de_Castilla_%28Opuntia_ficus-indica%29%2C_cladodios.jpg?width=800",
+  soursop_leaf: "https://commons.wikimedia.org/wiki/Special:FilePath/Starr-110330-3834-Annona_muricata-fruit_and_leaves-Garden_of_Eden_Keanae-Maui_%2824785199720%29.jpg?width=800",
+  cascara_sagrada: "https://commons.wikimedia.org/wiki/Special:FilePath/Cascara_%28Rhamnus_purshiana%29_bark.JPG?width=800",
+};
+
+// Awin affiliate config — Starwest Botanicals (awinmid 87941).
+// TODO(Malik): replace with your Awin publisher ID after signup at
+// https://ui.awin.com/publisher-signup/us/awin?advertiser=87941
+const AWIN_PUBLISHER_ID = "YOUR_AWIN_ID";
+const AWIN_MERCHANT_ID = "87941";
+const STARWEST_SEARCH = "https://www.starwest-botanicals.com/category/";
+
+function affiliateLink(item) {
+  const dest = `https://www.starwest-botanicals.com/search/?q=${encodeURIComponent(item.name)}`;
+  return `https://www.awin1.com/cread.php?awinmid=${AWIN_MERCHANT_ID}&awinaffid=${AWIN_PUBLISHER_ID}&clickref=${encodeURIComponent(item.id)}&ued=${encodeURIComponent(dest)}`;
+}
+
 const herbsData = [
   {
     id: "basil", name: "Basil", type: "herb", tagline: "The King of Herbs",
@@ -3533,6 +3621,24 @@ function BotanicalArt({ id, size = 200 }) {
   return arts[id] || <svg width={s} height={s} viewBox="0 0 200 200" fill="white"><circle cx="100" cy="100" r="60"/></svg>;
 }
 
+// Photograph layer with graceful degradation — if the remote image is missing or
+// fails to load we fall back to the inline BotanicalArt SVG, never a broken image.
+function BotanicalImage({ id, size = 200, fallbackOpacity = 0.15, style }) {
+  const [failed, setFailed] = useState(false);
+  const src = botanicalImages[id];
+  if (!src || failed) {
+    return (
+      <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", opacity: fallbackOpacity }}>
+        <BotanicalArt id={id} size={size} />
+      </div>
+    );
+  }
+  return (
+    <img src={src} alt="" loading="lazy" onError={() => setFailed(true)}
+      style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", display: "block", ...style }} />
+  );
+}
+
 export default function HerbSpiceApp() {
   const [view, setView] = useState("home");
   const [remedySearch, setRemedySearch] = useState("");
@@ -3599,7 +3705,7 @@ export default function HerbSpiceApp() {
         .herb-card:hover { transform: translateY(-8px) scale(1.02); box-shadow: 0 30px 60px rgba(0,0,0,0.18); }
         
         
-        .card-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(15,12,8,0.9) 0%, rgba(15,12,8,0.25) 55%, transparent 100%); }
+        .card-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(15,12,8,0.92) 0%, rgba(15,12,8,0.3) 55%, rgba(15,12,8,0.25) 100%); }
         .card-badge { position: absolute; top: 8px; right: 8px; font-family: 'Josefin Sans', 'Futura', 'Century Gothic', Arial, sans-serif; font-size: 7px; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 300; padding: 3px 7px; border-radius: 100px; border: 1px solid rgba(255,255,255,0.5); color: rgba(255,255,255,0.95); backdrop-filter: blur(10px); background: rgba(0,0,0,0.25); } @media (min-width: 600px) { .card-badge { top: 16px; right: 16px; font-size: 9px; padding: 5px 12px; letter-spacing: 2.5px; } }
         .card-body { position: absolute; bottom: 0; left: 0; right: 0; padding: 12px; } @media (min-width: 700px) { .card-body { padding: 22px; } }
         .card-name { font-size: clamp(13px, 4vw, 24px); font-weight: 300; line-height: 1.1; letter-spacing: -0.3px; margin-bottom: 3px; color: #fff; }
@@ -3608,7 +3714,7 @@ export default function HerbSpiceApp() {
         .herb-card:hover .card-accent-line { opacity: 1; }
         .detail-hero { position: relative; height: 55vh; min-height: 360px; overflow: hidden; }
         .detail-hero-bg { width: 100%; height: 100%; }
-        .detail-hero-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(247,243,236,0) 0%, rgba(247,243,236,0.5) 60%, #F7F3EC 100%); }
+        .detail-hero-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(247,243,236,0) 0%, rgba(247,243,236,0.45) 45%, rgba(247,243,236,0.9) 72%, #F7F3EC 92%); }
         .detail-hero-content { position: absolute; bottom: 0; left: 0; right: 0; padding: 40px 40px 36px; max-width: 800px; }
         .info-card { background: #fff; border: 1px solid #E4DDD1; border-radius: 20px; padding: 36px; max-width: 720px; margin: 0 auto; transition: all 0.2s ease; box-shadow: 0 4px 24px rgba(0,0,0,0.06); }
         .swipe-dot { width: 28px; height: 3px; border-radius: 2px; transition: all 0.3s ease; cursor: pointer; }
@@ -3713,9 +3819,7 @@ export default function HerbSpiceApp() {
             {filtered.map(item => (
               <div key={item.id} className="herb-card" onClick={() => openDetail(item)}>
                 <div style={{ position: "absolute", inset: 0, background: item.gradient || item.color }}>
-                  <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", opacity: 0.15 }}>
-                    <BotanicalArt id={item.id} />
-                  </div>
+                  <BotanicalImage id={item.id} />
                 </div>
                 <div className="card-overlay" />
                 <div className="card-badge">{item.type}</div>
@@ -3828,9 +3932,7 @@ export default function HerbSpiceApp() {
         <div className="anim-fadein">
           <div className="detail-hero">
             <div style={{ position: "absolute", inset: 0, background: selected.gradient || selected.color }}>
-              <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", opacity: 0.12 }}>
-                <BotanicalArt id={selected.id} size={300} />
-              </div>
+              <BotanicalImage key={selected.id} id={selected.id} size={300} fallbackOpacity={0.12} />
             </div>
             <div className="detail-hero-overlay" />
             <div className="detail-hero-content">
@@ -3943,6 +4045,22 @@ export default function HerbSpiceApp() {
                 </div>
               </div>
             )}
+
+            {/* ── Source this botanical (paid link) ── */}
+            <div style={{ maxWidth: 720, margin: "32px auto 0", background: "#fff", border: "1px solid #E4DDD1", borderRadius: 16, padding: "28px 30px" }}>
+              <div style={{ fontFamily: "'Josefin Sans', 'Futura', 'Century Gothic', Arial, sans-serif", fontSize: 9, letterSpacing: 3, textTransform: "uppercase", color: "#9A8F7E", fontWeight: 300, marginBottom: 10 }}>Source this botanical</div>
+              <div style={{ fontSize: 20, fontWeight: 300, fontStyle: "italic", color: "#1C1A16", marginBottom: 18 }}>Shop {selected.name} at Starwest Botanicals</div>
+              <a href={affiliateLink(selected)} target="_blank" rel="sponsored noopener noreferrer"
+                style={{ display: "inline-block", fontFamily: "'Josefin Sans', 'Futura', 'Century Gothic', Arial, sans-serif", fontSize: 10, letterSpacing: 2, textTransform: "uppercase", padding: "10px 20px", border: `1px solid ${selected.color}50`, borderRadius: 100, background: "transparent", color: selected.color, textDecoration: "none", fontWeight: 300 }}>
+                Shop {selected.name} →
+              </a>
+              <p style={{ fontFamily: "'Josefin Sans', 'Futura', 'Century Gothic', Arial, sans-serif", fontSize: 12, color: "#7A7060", lineHeight: 1.6, marginTop: 14, fontWeight: 400 }}>
+                Paid link — we earn a commission if you buy through this link, at no extra cost to you.
+              </p>
+              <div style={{ marginTop: 18, padding: "14px 18px", background: "#FFF8F0", border: "1px solid #E4DDD1", borderRadius: 12 }}>
+                <p style={{ fontSize: 13, fontWeight: 300, color: "#7A7060", lineHeight: 1.65 }}>Not medical advice. Herbs can interact with medications — consult a healthcare provider before use.</p>
+              </div>
+            </div>
 
             {/* More in collection */}
             <div style={{ marginTop: 40, paddingTop: 32, borderTop: "1px solid #E4DDD1" }}>
